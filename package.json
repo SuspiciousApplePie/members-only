@@ -23,15 +23,19 @@
   },
   "homepage": "https://github.com/SuspiciousApplePie/inventory-site#readme",
   "devDependencies": {
-    "ejs": "^7.0.1",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",
-    "express": "^5.2.1",
-    "express-validator": "^7.3.2",
-    "pg": "^8.23.1",
     "prettier": "^3.9.9"
   },
   "dependencies": {
-    "date-fns": "^4.4.0"
+    "argon2": "^0.45.2",
+    "date-fns": "^4.4.0",
+    "ejs": "^7.0.1",
+    "express": "^5.2.1",
+    "express-session": "^1.19.0",
+    "express-validator": "^7.3.2",
+    "passport": "^0.7.0",
+    "passport-local": "^1.0.0",
+    "pg": "^8.23.1"
   }
 }

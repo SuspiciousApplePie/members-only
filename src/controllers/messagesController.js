@@ -76,7 +76,7 @@ const sendMessage = [
 
       const { title, "new-message": newMessage } = matchedData(req);
       await insertMessage({ title, newMessage });
-      res.redirect("/messages");
+      res.redirect("/");
     } catch (e) {
       if (e instanceof BadRequest || e instanceof NotAuthorized) {
         return next(e);
