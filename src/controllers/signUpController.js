@@ -1,5 +1,5 @@
 import { checkUsername, createNewUser } from "../db/query.js";
-import { PageNotFound, BadRequest, NotAuthorized } from "../errors.js";
+import { PageNotFound, BadRequest, Conflict } from "../errors.js";
 import { body, matchedData, validationResult } from "express-validator";
 
 const validateSignInData = [
@@ -46,10 +46,18 @@ const validateSignInData = [
     }),
 ];
 
-function displaySignUpForm(req, res, next) {
+async function displaySignUpForm(req, res, next) {
   try {
+    const user = res.locals.currentUser;
+    if (user) {
+      throw new Conflict("Please log out first before making another account");
+    }
     res.render("sign-up");
-  } catch {
+  } catch (e) {
+    if (e instanceof Conflict || e instanceof BadRequest) {
+      next(e);
+    }
+    console.log(e);
     next(new PageNotFound("Page not found"));
   }
 }
@@ -58,6 +66,13 @@ const submitSignUpForm = [
   validateSignInData,
   async (req, res, next) => {
     try {
+      const user = res.locals.currentUser;
+      if (user) {
+        throw new Conflict(
+          "Please log out first before making another account",
+        );
+      }
+
       const errors = validationResult(req);
       if (!errors.isEmpty()) {
         return res.render("sign-up", { errors: errors.array() });
@@ -66,7 +81,7 @@ const submitSignUpForm = [
       await createNewUser(username, fname, lname, password);
       res.redirect("/messages");
     } catch (e) {
-      if (e instanceof BadRequest || e instanceof NotAuthorized) {
+      if (e instanceof BadRequest || e instanceof Conflict) {
         return next(e);
       }
       next(new PageNotFound("Page not found"));

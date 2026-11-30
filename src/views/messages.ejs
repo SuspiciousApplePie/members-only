@@ -13,10 +13,13 @@
           <%- include("./partials/add-new-msg.ejs"); %>
         <% } %>
         <% if(messages.length) { %>
-            <%- include("./partials/message.ejs", { messages, isMember, format }) %>
+            <%- include("./partials/message.ejs", { messages, isMember, isAdmin, format }) %>
         <% } else { %>
             <p>No messages found.</p>
         <% } %>
+        <form action="/sign-out" method="post">
+          <button type="submit">Signout</button>
+        </form>
       </main>
     </div>
   </body>

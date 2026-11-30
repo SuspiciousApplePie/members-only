@@ -1,19 +1,17 @@
 import pool from "./pool.js";
-import process from "node:process";
 import { BadRequest } from "../errors.js";
 import argon2id from "argon2";
 
-const id = process.env.FAKE_USER_ID || 1;
-
-async function getUser() {
+async function getUser(userId) {
   try {
+    if (!userId) return null;
     const { rows } = await pool.query(
       `
-      SELECT user_id, role FROM users 
+      SELECT * FROM users 
       JOIN roles ON users.role_id = roles.role_id 
       WHERE user_id = $1
     `,
-      [id],
+      [userId],
     );
 
     return rows[0];
@@ -95,6 +93,14 @@ async function createNewUser(username, fname, lname, password) {
 async function hashPassword(password) {
   return await argon2id.hash(password);
 }
+
+async function getUserByUsername(username) {
+  const { rows } = await pool.query("SELECT * FROM users WHERE username = $1", [
+    username,
+  ]);
+
+  return rows[0];
+}
 export {
   getUser,
   getMessages,
@@ -103,4 +109,5 @@ export {
   deleteMessageDB,
   checkUsername,
   createNewUser,
+  getUserByUsername,
 };

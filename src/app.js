@@ -5,7 +5,13 @@ import messageApp from "./routes/messagesRoute.js";
 import { PageNotFound } from "./errors.js";
 import session from "express-session";
 import passport from "passport";
-import signInApp from "./routes/signUpRoute.js";
+import authApp from "./routes/authRoute.js";
+import { Strategy as LocalStrategy } from "passport-local";
+import {
+  validateLoginForm,
+  serialize,
+  deserialize,
+} from "./controllers/signInController.js";
 
 const PORT = process.env.PORT || 3000;
 const app = express();
@@ -19,14 +25,25 @@ app.use(
     saveUninitialized: false,
   }),
 );
+
 app.use(passport.session());
 app.use(express.urlencoded({ extended: true }));
 
+passport.use(new LocalStrategy(validateLoginForm));
+passport.serializeUser(serialize);
+passport.deserializeUser(deserialize);
+
+app.use((req, res, next) => {
+  res.locals.currentUser = req.user;
+  next();
+});
+
+app.use("/", authApp);
 app.use("/", messageApp);
-app.use("/", signInApp);
 app.use((req, res, next) => {
   next(new PageNotFound("Page not found"));
 });
+
 // eslint-disable-next-line
 app.use((err, req, res, next) => {
   console.log(err);

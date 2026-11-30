@@ -22,4 +22,12 @@ class BadRequest extends Error {
   }
 }
 
-export { PageNotFound, NotAuthorized, BadRequest };
+class Conflict extends Error {
+  constructor(message) {
+    super(message);
+    this.statusCode = 409;
+    this.name = "Conflict";
+  }
+}
+
+export { PageNotFound, NotAuthorized, BadRequest, Conflict };

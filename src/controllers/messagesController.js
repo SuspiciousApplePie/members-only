@@ -5,7 +5,12 @@ import {
   getUser,
   insertMessage,
 } from "../db/query.js";
-import { PageNotFound, NotAuthorized, BadRequest } from "../errors.js";
+import {
+  PageNotFound,
+  NotAuthorized,
+  BadRequest,
+  Conflict,
+} from "../errors.js";
 import { format } from "date-fns";
 import { body, matchedData, validationResult } from "express-validator";
 
@@ -30,14 +35,17 @@ const validateMessage = [
 
 async function displayMessages(req, res, next) {
   try {
+    const currentUser = res.locals.currentUser;
     const messages = await getMessages();
-    const user = await getUser();
-    if (!user) throw new NotAuthorized("You are not a member of the club");
+    if (!currentUser)
+      throw new Conflict("Please sign in first to view the messages");
+    const user = await getUser(currentUser.user_id);
+    if (!user) throw new Conflict("Please sign in first to view the messages");
     const isMember = VALID_ROLES.has(user.role);
     const isAdmin = ADMIN === user.role;
     res.render("messages", { messages, user, isMember, isAdmin, format });
   } catch (e) {
-    if (e instanceof BadRequest || e instanceof NotAuthorized) {
+    if (e instanceof BadRequest || e instanceof Conflict) {
       return next(e);
     }
     next(new PageNotFound("Page not found"));
@@ -46,13 +54,21 @@ async function displayMessages(req, res, next) {
 
 async function displayMessageForm(req, res, next) {
   try {
-    const user = await getUser();
-    if (!user) throw new NotAuthorized("You are not a member of the club");
+    const currentUser = res.locals.currentUser;
+    if (!currentUser)
+      throw new Conflict("Please sign in first to send message");
+    const user = await getUser(currentUser.user_id);
+    console.log(user);
+    if (!user) throw new Conflict("Please sign in first to send message");
     const isMember = VALID_ROLES.has(user.role);
-    if (!isMember) throw new NotAuthorized("You are not a member of the club");
+    if (!isMember) throw new NotAuthorized("You are not a member of the board");
     res.render("new-message", { user });
   } catch (e) {
-    if (e instanceof BadRequest || e instanceof NotAuthorized) {
+    if (
+      e instanceof BadRequest ||
+      e instanceof NotAuthorized ||
+      e instanceof Conflict
+    ) {
       return next(e);
     }
     next(new PageNotFound("Page not found"));
@@ -63,11 +79,14 @@ const sendMessage = [
   validateMessage,
   async (req, res, next) => {
     try {
-      const user = await getUser();
-      if (!user) throw new NotAuthorized("You are not a member of the club");
+      const currentUser = res.locals.currentUser;
+      if (!currentUser)
+        throw new Conflict("Please sign in first to send message");
+      const user = await getUser(currentUser.user_id);
+      if (!user) throw new NotAuthorized("You are not a member of the board");
       const isMember = VALID_ROLES.has(user.role);
       if (!isMember)
-        throw new NotAuthorized("You are not a member of the club");
+        throw new NotAuthorized("You are not a member of the board");
       const errors = validationResult(req);
 
       if (!errors.isEmpty()) {
@@ -78,44 +97,62 @@ const sendMessage = [
       await insertMessage({ title, newMessage });
       res.redirect("/");
     } catch (e) {
-      if (e instanceof BadRequest || e instanceof NotAuthorized) {
+      if (
+        e instanceof BadRequest ||
+        e instanceof NotAuthorized ||
+        e instanceof Conflict
+      ) {
         return next(e);
       }
-      next(new PageNotFound());
+      next(new PageNotFound("Page not found"));
     }
   },
 ];
 
 async function displayDeleteForm(req, res, next) {
   try {
-    const user = await getUser();
-    if (!user) throw new NotAuthorized("You are not member of the club");
+    const currentUser = res.locals.currentUser;
+    if (!currentUser)
+      throw new Conflict("Please sign in first to delete message");
+    const user = await getUser(currentUser.user_id);
+    if (!user) throw new NotAuthorized("You are not a member of the board");
     const isAdmin = ADMIN === user.role;
-    if (!isAdmin) throw new NotAuthorized("You are not an admin of this club");
+    if (!isAdmin) throw new NotAuthorized("You are not an admin of this board");
     const message = await getMessageById(req.params.msgId);
     if (!message) throw new BadRequest("Message does not exist");
     res.render("delete-msg", { message });
   } catch (e) {
-    if (e instanceof BadRequest || e instanceof NotAuthorized) {
+    if (
+      e instanceof BadRequest ||
+      e instanceof NotAuthorized ||
+      e instanceof Conflict
+    ) {
       return next(e);
     }
-    next(new PageNotFound());
+    next(new PageNotFound("Page not found"));
   }
 }
 
 async function deleteMessage(req, res, next) {
   try {
-    const user = await getUser();
-    if (!user) throw new NotAuthorized("You are not member of this club");
+    const currentUser = res.locals.currentUser;
+    if (!currentUser)
+      throw new Conflict("Please sign in first to delete message");
+    const user = await getUser(currentUser.user_id);
+    if (!user) throw new Conflict("Please sign in first to delete message");
     const isAdmin = ADMIN === user.role;
-    if (!isAdmin) throw new NotAuthorized("You are not an admin of this club");
+    if (!isAdmin) throw new NotAuthorized("You are not an admin of this board");
     await deleteMessageDB(req.params.msgId);
     res.redirect("/messages");
   } catch (e) {
-    if (e instanceof BadRequest || e instanceof NotAuthorized) {
+    if (
+      e instanceof BadRequest ||
+      e instanceof NotAuthorized ||
+      e instanceof Conflict
+    ) {
       return next(e);
     }
-    next(new PageNotFound());
+    next(new PageNotFound("Page not found"));
   }
 }
 
