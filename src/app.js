@@ -15,6 +15,8 @@ import {
 
 const PORT = process.env.PORT || 3000;
 const app = express();
+const assetPath = path.join(import.meta.dirname, "../public");
+app.use(express.static(assetPath));
 app.set("views", path.join(import.meta.dirname, "views"));
 app.set("view engine", "ejs");
 

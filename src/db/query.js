@@ -25,7 +25,7 @@ async function getMessages() {
     const { rows } = await pool.query(
       `
       SELECT message_id, title, first_name, last_name, username, message, sent_at FROM messages 
-      JOIN users ON users.user_id = messages.user_id
+      JOIN users ON users.user_id = messages.user_id ORDER BY sent_at
     `,
     );
     return rows;
