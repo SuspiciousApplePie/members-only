@@ -58,7 +58,6 @@ async function displayMessageForm(req, res, next) {
     if (!currentUser)
       throw new Conflict("Please sign in first to send message");
     const user = await getUser(currentUser.user_id);
-    console.log(user);
     if (!user) throw new Conflict("Please sign in first to send message");
     const isMember = VALID_ROLES.has(user.role);
     if (!isMember) throw new NotAuthorized("You are not a member of the board");

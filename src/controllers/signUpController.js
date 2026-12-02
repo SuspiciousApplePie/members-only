@@ -55,9 +55,8 @@ async function displaySignUpForm(req, res, next) {
     res.render("sign-up");
   } catch (e) {
     if (e instanceof Conflict || e instanceof BadRequest) {
-      next(e);
+      return next(e);
     }
-    console.log(e);
     next(new PageNotFound("Page not found"));
   }
 }
