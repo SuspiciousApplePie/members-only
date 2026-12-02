@@ -10,7 +10,7 @@ async function displaySignInForm(req, res, next) {
     res.render("sign-in", { user: req.user, errors });
     req.session.messages = [];
   } catch (e) {
-    if (e instanceof Conflict) return e;
+    if (e instanceof Conflict) return next(e);
     next(new PageNotFound());
   }
 }
