@@ -17,9 +17,7 @@
         <% } else { %>
             <p>No messages found.</p>
         <% } %>
-        <form action="/sign-out" method="post">
-          <button type="submit">Signout</button>
-        </form>
+        <%- include("./partials/sign-out.ejs") %>
       </main>
     </div>
   </body>

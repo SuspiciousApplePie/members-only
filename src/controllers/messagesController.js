@@ -155,10 +155,26 @@ async function deleteMessage(req, res, next) {
   }
 }
 
+async function displayHome(req, res, next) {
+  try {
+    const currentUser = res.locals.currentUser;
+    if (!currentUser) throw new Conflict("Please sign in first");
+    const user = await getUser(currentUser.user_id);
+    if (!user) throw new Conflict("Please sign in first");
+    res.render("index");
+  } catch (e) {
+    if (e instanceof Conflict) {
+      return next(e);
+    }
+    next(new PageNotFound("Page not found"));
+  }
+}
+
 export {
   displayMessages,
   displayMessageForm,
   sendMessage,
   displayDeleteForm,
   deleteMessage,
+  displayHome,
 };
