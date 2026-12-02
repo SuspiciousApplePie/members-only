@@ -93,8 +93,8 @@ const sendMessage = [
       }
 
       const { title, "new-message": newMessage } = matchedData(req);
-      await insertMessage({ title, newMessage });
-      res.redirect("/");
+      await insertMessage({ id: currentUser.user_id, title, newMessage });
+      res.redirect("/messages");
     } catch (e) {
       if (
         e instanceof BadRequest ||

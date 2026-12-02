@@ -38,7 +38,7 @@ async function insertMessage(newMessage) {
   try {
     await pool.query(
       "INSERT INTO messages (user_id, title, message) VALUES ($1, $2, $3)",
-      [id, newMessage.title, newMessage.newMessage],
+      [newMessage.id, newMessage.title, newMessage.newMessage],
     );
   } catch {
     throw new BadRequest("Failed to send message");
