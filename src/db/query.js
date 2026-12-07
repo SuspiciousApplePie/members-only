@@ -79,12 +79,28 @@ async function checkUsername(username) {
   }
 }
 
+async function getTotalUsers() {
+  try {
+    const { rows } = await pool.query("SELECT COUNT(user_id) FROM users");
+    return rows[0];
+  } catch {
+    throw new BadRequest("Failed to fetch total users");
+  }
+}
 async function createNewUser(username, fname, lname, password) {
   try {
+    const totalUsers = await getTotalUsers();
+    if (!totalUsers) {
     await pool.query(
       "INSERT INTO users (username, first_name, last_name, role_id, password_hash) VALUES ($1, $2, $3, 1, $4)",
       [username, fname, lname, await hashPassword(password)],
     );
+    } else {
+      await pool.query(
+        "INSERT INTO users (username, first_name, last_name, role_id, password_hash) VALUES ($1, $2, $3, 3, $4)",
+        [username, fname, lname, await hashPassword(password)],
+      );
+    }
   } catch {
     throw new BadRequest("Failed to create account");
   }

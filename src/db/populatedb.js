@@ -26,14 +26,9 @@ CREATE TABLE IF NOT EXISTS messages (
     FOREIGN KEY(user_id) REFERENCES users (user_id) ON DELETE CASCADE
 );
 
-INSERT INTO roles (role) VALUES
-('Guest'), ('Member'), ('Admin');
 
-INSERT INTO users (username, first_name, last_name, role_id, password_hash) VALUES 
-('janedoe', 'Jane', 'Doe', 1, 'hash-sample'),
-('zhuyuan', 'Zhu', 'Yuan', 2, 'hash-sample'),
-('imallears', 'Miyabi', 'Hoshimi', 3, 'hash-sample');
-`;
+INSERT INTO roles (role) VALUES
+('Guest'), ('Member'), ('Admin');`;
 
 async function main() {
   const client = new Client({
