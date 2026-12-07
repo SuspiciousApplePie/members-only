@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Join</title>
+  </head>
+  <body>
+    <h1>Join the board</h1>
+    <form action="/join" method="post">
+      <%- include("./partials/errors.ejs"); %>
+      <div class="form-control">
+        <label for="join-code">Code</label>
+        <input type="password" name="join-code" id="join-code" />
+      </div>
+      <div class="btn-control">
+        <button type="submit">Join</button>
+      </div>
+    </form>
+  </body>
+</html>

@@ -4,6 +4,7 @@ import {
   getMessages,
   getUser,
   insertMessage,
+  updateUserRoleToMember,
 } from "../db/query.js";
 import {
   PageNotFound,
@@ -13,6 +14,7 @@ import {
 } from "../errors.js";
 import { format } from "date-fns";
 import { body, matchedData, validationResult } from "express-validator";
+import argon2 from "argon2";
 
 const VALID_ROLES = new Set(["Admin", "Member"]);
 const ADMIN = "Admin";
@@ -31,6 +33,23 @@ const validateMessage = [
     .trim()
     .isLength({ min: 1, max: 2000 })
     .withMessage(errorMessage.TEXT_LIMIT),
+];
+
+const validatePassPhrase = [
+  body("join-code")
+    .trim()
+    .isLength({ min: 1 })
+    .withMessage("Password field must not be empty")
+    .bail()
+    .custom(async (value) => {
+      const isCorrectPass = await argon2.verify(
+        process.env.MEMBER_SECRET_KEY,
+        value,
+      );
+      if (!isCorrectPass) {
+        throw new Error("Incorrect Password");
+      }
+    }),
 ];
 
 async function displayMessages(req, res, next) {
@@ -170,6 +189,57 @@ async function displayHome(req, res, next) {
   }
 }
 
+async function displayJoinForm(req, res, next) {
+  try {
+    const currentUser = res.locals.currentUser;
+    const user = await getUser(currentUser.user_id);
+    if (!currentUser || !user) throw new Conflict("Please sign in first");
+    const isGuest = !VALID_ROLES.has(user.role);
+    if (!isGuest)
+      throw new NotAuthorized("You are already member of the board");
+    res.render("join-board");
+  } catch (e) {
+    if (
+      e instanceof Conflict ||
+      e instanceof NotAuthorized ||
+      e instanceof BadRequest
+    ) {
+      return next(e);
+    }
+    next(new PageNotFound("Page not found"));
+  }
+}
+
+const addUserToBoard = [
+  validatePassPhrase,
+  async (req, res, next) => {
+    try {
+      const currentUser = res.locals.currentUser;
+      const user = await getUser(currentUser.user_id);
+      if (!currentUser || !user) throw new Conflict("Please sign in first");
+      const isGuest = !VALID_ROLES.has(user.role);
+      if (!isGuest)
+        throw new NotAuthorized("You are already member of the board");
+      const errors = validationResult(req);
+      if (!errors.isEmpty()) {
+        return res.render("join-board", { errors: errors.array() });
+      }
+
+      await updateUserRoleToMember(user.user_id);
+      res.redirect("/messages");
+    } catch (e) {
+      if (
+        e instanceof BadRequest ||
+        e instanceof NotAuthorized ||
+        e instanceof Conflict
+      ) {
+        return next(e);
+      }
+      next(new PageNotFound("Page not found"));
+    }
+  },
+];
+
 export {
   displayMessages,
   displayMessageForm,
@@ -177,4 +247,6 @@ export {
   displayDeleteForm,
   deleteMessage,
   displayHome,
+  displayJoinForm,
+  addUserToBoard,
 };

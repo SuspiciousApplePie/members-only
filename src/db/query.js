@@ -91,10 +91,10 @@ async function createNewUser(username, fname, lname, password) {
   try {
     const totalUsers = await getTotalUsers();
     if (!totalUsers) {
-    await pool.query(
-      "INSERT INTO users (username, first_name, last_name, role_id, password_hash) VALUES ($1, $2, $3, 1, $4)",
-      [username, fname, lname, await hashPassword(password)],
-    );
+      await pool.query(
+        "INSERT INTO users (username, first_name, last_name, role_id, password_hash) VALUES ($1, $2, $3, 1, $4)",
+        [username, fname, lname, await hashPassword(password)],
+      );
     } else {
       await pool.query(
         "INSERT INTO users (username, first_name, last_name, role_id, password_hash) VALUES ($1, $2, $3, 3, $4)",
@@ -117,6 +117,17 @@ async function getUserByUsername(username) {
 
   return rows[0];
 }
+
+async function updateUserRoleToMember(userId) {
+  try {
+    await pool.query("UPDATE users SET role_id = 2 WHERE user_id = $1", [
+      userId,
+    ]);
+  } catch {
+    throw new BadRequest("Failed to join the board");
+  }
+}
+
 export {
   getUser,
   getMessages,
@@ -126,4 +137,5 @@ export {
   checkUsername,
   createNewUser,
   getUserByUsername,
+  updateUserRoleToMember,
 };
