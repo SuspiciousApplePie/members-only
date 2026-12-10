@@ -7,7 +7,7 @@
   </head>
   <body>
     <div class="container">
-      <header><%- include("./partials/navbar.ejs") %></header>
+      <header><%- include("./partials/navbar.ejs", { navItems }) %></header>
       <main>
         <% if (isMember) { %>
           <%- include("./partials/add-new-msg.ejs"); %>
@@ -18,6 +18,9 @@
             <p>No messages found.</p>
         <% } %>
         <%- include("./partials/sign-out.ejs") %>
+        <% if (!isMember) { %>
+          <a href="/join">Join the board</a>
+        <% } %>
       </main>
     </div>
   </body>

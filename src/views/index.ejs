@@ -7,7 +7,7 @@
   </head>
   <body>
     <div class="container">
-      <header><%- include("./partials/navbar.ejs") %></header>
+      <header><%- include("./partials/navbar.ejs", { navItems }) %></header>
       <div>
         <h1 class="title">Welcome to the board</h1>
         <a href="/messages">View Messages</a>

@@ -12,6 +12,7 @@ import {
   serialize,
   deserialize,
 } from "./controllers/signInController.js";
+import navItems from "./navItems.js";
 
 const PORT = process.env.PORT || 3000;
 const app = express();
@@ -51,7 +52,7 @@ app.use((err, req, res, next) => {
   console.log(err);
   const statusCode = err.statusCode ? err.statusCode : 500;
   const message = statusCode === 500 ? "Something went wrong" : err.message;
-  res.status(statusCode).render("404", { statusCode, message });
+  res.status(statusCode).render("404", { statusCode, message, navItems });
 });
 
 app.listen(PORT, (error) => {

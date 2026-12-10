@@ -1,6 +1,11 @@
 <nav>
-  <li>
-    <a href="/">Home</a>
-    <a href="/messages">Messages</a>
-  </li>
+  <% for (const navItem of navItems) { %>
+    <% if (navItem.link) { %> 
+      <li class="<%= navItem.active ? "nav-item active" : "nav-item" %>">
+        <a href="<%= navItem.link %>"><%= navItem.label %></a>
+      </li>
+    <% } else { %>
+      <li><%= navItem.label %></li>
+    <% } %>
+  <% } %>
 </nav>

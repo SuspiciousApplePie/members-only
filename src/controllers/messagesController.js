@@ -15,6 +15,7 @@ import {
 import { format } from "date-fns";
 import { body, matchedData, validationResult } from "express-validator";
 import argon2 from "argon2";
+import navItems from "../navItems.js";
 
 const VALID_ROLES = new Set(["Admin", "Member"]);
 const ADMIN = "Admin";
@@ -62,7 +63,14 @@ async function displayMessages(req, res, next) {
     if (!user) throw new Conflict("Please sign in first to view the messages");
     const isMember = VALID_ROLES.has(user.role);
     const isAdmin = ADMIN === user.role;
-    res.render("messages", { messages, user, isMember, isAdmin, format });
+    res.render("messages", {
+      messages,
+      user,
+      isMember,
+      isAdmin,
+      format,
+      navItems: getActiveUrl(navItems, req.originalUrl),
+    });
   } catch (e) {
     if (e instanceof BadRequest || e instanceof Conflict) {
       return next(e);
@@ -80,7 +88,7 @@ async function displayMessageForm(req, res, next) {
     if (!user) throw new Conflict("Please sign in first to send message");
     const isMember = VALID_ROLES.has(user.role);
     if (!isMember) throw new NotAuthorized("You are not a member of the board");
-    res.render("new-message", { user });
+    res.render("new-message", { user, navItems });
   } catch (e) {
     if (
       e instanceof BadRequest ||
@@ -180,7 +188,7 @@ async function displayHome(req, res, next) {
     if (!currentUser) throw new Conflict("Please sign in first");
     const user = await getUser(currentUser.user_id);
     if (!user) throw new Conflict("Please sign in first");
-    res.render("index");
+    res.render("index", { navItems: getActiveUrl(navItems, req.originalUrl) });
   } catch (e) {
     if (e instanceof Conflict) {
       return next(e);
@@ -197,7 +205,9 @@ async function displayJoinForm(req, res, next) {
     const isGuest = !VALID_ROLES.has(user.role);
     if (!isGuest)
       throw new NotAuthorized("You are already member of the board");
-    res.render("join-board");
+    res.render("join-board", {
+      navItems: getActiveUrl(navItems, req.originalUrl),
+    });
   } catch (e) {
     if (
       e instanceof Conflict ||
@@ -239,6 +249,16 @@ const addUserToBoard = [
     }
   },
 ];
+
+function getActiveUrl(navItems, currentURL) {
+  return navItems.map((navItem) => {
+    if (navItem.link === currentURL) {
+      return { ...navItem, active: true };
+    } else {
+      return navItem;
+    }
+  });
+}
 
 export {
   displayMessages,
