@@ -90,14 +90,14 @@ async function getTotalUsers() {
 async function createNewUser(username, fname, lname, password) {
   try {
     const totalUsers = await getTotalUsers();
-    if (!totalUsers) {
+    if (totalUsers.count <= 0) {
       await pool.query(
-        "INSERT INTO users (username, first_name, last_name, role_id, password_hash) VALUES ($1, $2, $3, 1, $4)",
+        "INSERT INTO users (username, first_name, last_name, role_id, password_hash) VALUES ($1, $2, $3, 3, $4)",
         [username, fname, lname, await hashPassword(password)],
       );
     } else {
       await pool.query(
-        "INSERT INTO users (username, first_name, last_name, role_id, password_hash) VALUES ($1, $2, $3, 3, $4)",
+        "INSERT INTO users (username, first_name, last_name, role_id, password_hash) VALUES ($1, $2, $3, 1, $4)",
         [username, fname, lname, await hashPassword(password)],
       );
     }
