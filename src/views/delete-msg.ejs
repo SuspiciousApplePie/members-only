@@ -9,7 +9,7 @@
     <div class="container">
       <header><%- include("./partials/navbar.ejs") %></header>
       <main>
-        <form action="" method="post">
+        <form action="/messages/delete/<%= msgId %>" method="post">
           <p>Are you sure you want to delete <%= message.title%>?</p>
           <div class="btn-control">
             <button type="submit">Delete</button>

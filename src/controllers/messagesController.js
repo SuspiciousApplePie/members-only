@@ -146,7 +146,11 @@ async function displayDeleteForm(req, res, next) {
     if (!isAdmin) throw new NotAuthorized("You are not an admin of this board");
     const message = await getMessageById(req.params.msgId);
     if (!message) throw new BadRequest("Message does not exist");
-    res.render("delete-msg", { message });
+    res.render("delete-msg", {
+      message,
+      navItems,
+      msgId: req.params.msgId,
+    });
   } catch (e) {
     if (
       e instanceof BadRequest ||
