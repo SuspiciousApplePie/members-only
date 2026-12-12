@@ -16,6 +16,7 @@ import { format } from "date-fns";
 import { body, matchedData, validationResult } from "express-validator";
 import argon2 from "argon2";
 import navItems from "../navItems.js";
+import { getActiveUrl, filterAuthNavItems } from "../utils.js";
 
 const VALID_ROLES = new Set(["Admin", "Member"]);
 const ADMIN = "Admin";

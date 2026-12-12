@@ -1,6 +1,8 @@
 import argon2id from "argon2";
 import { getUser, getUserByUsername } from "../db/query.js";
 import { Conflict, PageNotFound } from "../errors.js";
+import navItems from "../navItems.js";
+import { filterAuthNavItems, getActiveUrl } from "../utils.js";
 
 async function displaySignInForm(req, res, next) {
   try {
