@@ -190,15 +190,21 @@ async function deleteMessage(req, res, next) {
 async function displayHome(req, res, next) {
   try {
     const currentUser = res.locals.currentUser;
-    if (!currentUser) throw new Conflict("Please sign in first");
-    const user = await getUser(currentUser.user_id);
-    if (!user) throw new Conflict("Please sign in first");
-    res.render("index", { navItems: getActiveUrl(navItems, req.originalUrl) });
+    const activeUrl = getActiveUrl(navItems);
+    if (!currentUser) {
+      res.render("index", {
+        navItems: filterAuthNavItems(activeUrl),
+      });
+    } else {
+      res.render("index", {
+        navItems: activeUrl,
+      });
+    }
   } catch (e) {
     if (e instanceof Conflict) {
       return next(e);
     }
-    next(new PageNotFound("Page not found"));
+    next(e);
   }
 }
 
@@ -254,16 +260,6 @@ const addUserToBoard = [
     }
   },
 ];
-
-function getActiveUrl(navItems, currentURL) {
-  return navItems.map((navItem) => {
-    if (navItem.link === currentURL) {
-      return { ...navItem, active: true };
-    } else {
-      return navItem;
-    }
-  });
-}
 
 export {
   displayMessages,

@@ -1,6 +1,8 @@
 import { checkUsername, createNewUser } from "../db/query.js";
 import { PageNotFound, BadRequest, Conflict } from "../errors.js";
 import { body, matchedData, validationResult } from "express-validator";
+import { filterAuthNavItems, getActiveUrl } from "../utils.js";
+import navItems from "../navItems.js";
 
 const validateSignInData = [
   body("username")
@@ -52,7 +54,10 @@ async function displaySignUpForm(req, res, next) {
     if (user) {
       throw new Conflict("Please log out first before making another account");
     }
-    res.render("sign-up");
+    const activeUrl = getActiveUrl(navItems);
+    res.render("sign-up", {
+      navItems: filterAuthNavItems(activeUrl),
+    });
   } catch (e) {
     if (e instanceof Conflict || e instanceof BadRequest) {
       return next(e);

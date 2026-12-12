@@ -7,7 +7,7 @@
   </head>
   <body>
     <div class="container">
-      <header><%- include("./partials/navbar.ejs") %></header>
+      <header><%- include("./partials/navbar.ejs", { navItems }) %></header>
       <main>
         <form action="/messages/delete/<%= msgId %>" method="post">
           <p>Are you sure you want to delete <%= message.title%>?</p>

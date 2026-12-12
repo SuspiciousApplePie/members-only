@@ -9,7 +9,12 @@ async function displaySignInForm(req, res, next) {
     const user = res.locals.currentUser;
     if (user) throw new Conflict("Please log out first before logging in");
     const errors = req.session.messages;
-    res.render("sign-in", { user: req.user, errors });
+    const activeUrl = getActiveUrl(navItems);
+    res.render("sign-in", {
+      user: req.user,
+      errors,
+      navItems: filterAuthNavItems(activeUrl),
+    });
     req.session.messages = [];
   } catch (e) {
     if (e instanceof Conflict) return next(e);
