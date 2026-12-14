@@ -2,7 +2,6 @@ import {
   deleteMessageDB,
   getMessageById,
   getMessages,
-  getUser,
   insertMessage,
   updateUserRoleToMember,
 } from "../db/query.js";
@@ -56,12 +55,13 @@ const validatePassPhrase = [
 
 async function displayMessages(req, res, next) {
   try {
-    const currentUser = res.locals.currentUser;
+    const user = res.locals.currentUser;
     const messages = await getMessages();
-    if (!currentUser)
-      throw new Conflict("Please sign in first to view the messages");
-    const user = await getUser(currentUser.user_id);
-    if (!user) throw new Conflict("Please sign in first to view the messages");
+    if (!user) {
+      req.session.flash = "Please sign in on your account first.";
+      return res.redirect("/sign-in");
+    }
+
     const isMember = VALID_ROLES.has(user.role);
     const isAdmin = ADMIN === user.role;
     res.render("messages", {
@@ -76,19 +76,22 @@ async function displayMessages(req, res, next) {
     if (e instanceof BadRequest || e instanceof Conflict) {
       return next(e);
     }
-    next(new PageNotFound("Page not found"));
+    next(e);
   }
 }
 
 async function displayMessageForm(req, res, next) {
   try {
-    const currentUser = res.locals.currentUser;
-    if (!currentUser)
-      throw new Conflict("Please sign in first to send message");
-    const user = await getUser(currentUser.user_id);
-    if (!user) throw new Conflict("Please sign in first to send message");
+    const user = res.locals.currentUser;
+    if (!user) {
+      req.session.flash = "Please sign in on your account first.";
+      return res.redirect("/sign-in");
+    }
     const isMember = VALID_ROLES.has(user.role);
-    if (!isMember) throw new NotAuthorized("You are not a member of the board");
+    if (!isMember) {
+      req.session.flash = "You have to be a member of the board.";
+      return res.redirect("/messages");
+    }
     res.render("new-message", { user, navItems });
   } catch (e) {
     if (
@@ -106,15 +109,16 @@ const sendMessage = [
   validateMessage,
   async (req, res, next) => {
     try {
-      const currentUser = res.locals.currentUser;
-      if (!currentUser)
-        throw new Conflict("Please sign in first to send message");
-      const user = await getUser(currentUser.user_id);
-      if (!user) throw new NotAuthorized("You are not a member of the board");
+      const user = res.locals.currentUser;
+      if (!user) {
+        req.session.flash = "Please sign in on your account first.";
+        return res.redirect("/sign-in");
+      }
       const isMember = VALID_ROLES.has(user.role);
-      if (!isMember)
-        throw new NotAuthorized("You are not a member of the board");
-      const errors = validationResult(req);
+      if (!isMember) {
+        req.session.flash = "You have to be a member of the board.";
+        return res.redirect("/messages");
+      }
 
       if (!errors.isEmpty()) {
         return res.render("new-message", { user, errors: errors.array() });
@@ -138,15 +142,23 @@ const sendMessage = [
 
 async function displayDeleteForm(req, res, next) {
   try {
-    const currentUser = res.locals.currentUser;
-    if (!currentUser)
-      throw new Conflict("Please sign in first to delete message");
-    const user = await getUser(currentUser.user_id);
-    if (!user) throw new NotAuthorized("You are not a member of the board");
+    const user = res.locals.currentUser;
+    if (!user) {
+      req.session.flash = "Please sign in to your account first";
+      return res.redirect("/sign-in");
+    }
+
     const isAdmin = ADMIN === user.role;
-    if (!isAdmin) throw new NotAuthorized("You are not an admin of this board");
+    if (!isAdmin) {
+      req.session.flash = "You are not authorized to perform this operation";
+      return res.redirect("/messages");
+    }
     const message = await getMessageById(req.params.msgId);
-    if (!message) throw new BadRequest("Message does not exist");
+    if (!message) {
+      req.session.flash = "Message not found";
+      return res.redirect("/messages");
+    }
+
     res.render("delete-msg", {
       message,
       navItems,
@@ -166,13 +178,17 @@ async function displayDeleteForm(req, res, next) {
 
 async function deleteMessage(req, res, next) {
   try {
-    const currentUser = res.locals.currentUser;
-    if (!currentUser)
-      throw new Conflict("Please sign in first to delete message");
-    const user = await getUser(currentUser.user_id);
-    if (!user) throw new Conflict("Please sign in first to delete message");
+    const user = res.locals.currentUser;
+    if (!user) {
+      req.session.flash = "Please sign in to your account first";
+      return res.redirect("/sign-in");
+    }
+
     const isAdmin = ADMIN === user.role;
-    if (!isAdmin) throw new NotAuthorized("You are not an admin of this board");
+    if (!isAdmin) {
+      req.session.flash = "You are not authorized to perform this operation";
+      return res.redirect("/messages");
+    }
     await deleteMessageDB(req.params.msgId);
     res.redirect("/messages");
   } catch (e) {
@@ -189,9 +205,9 @@ async function deleteMessage(req, res, next) {
 
 async function displayHome(req, res, next) {
   try {
-    const currentUser = res.locals.currentUser;
+    const user = res.locals.currentUser;
     const activeUrl = getActiveUrl(navItems);
-    if (!currentUser) {
+    if (!user) {
       res.render("index", {
         navItems: filterAuthNavItems(activeUrl),
       });
@@ -210,12 +226,17 @@ async function displayHome(req, res, next) {
 
 async function displayJoinForm(req, res, next) {
   try {
-    const currentUser = res.locals.currentUser;
-    const user = await getUser(currentUser.user_id);
-    if (!currentUser || !user) throw new Conflict("Please sign in first");
+    const user = res.locals.currentUser;
+    if (!user) {
+      req.session.flash = "Please sign in to your account first";
+      return res.redirect("/sign-in");
+    }
+
     const isGuest = !VALID_ROLES.has(user.role);
-    if (!isGuest)
-      throw new NotAuthorized("You are already member of the board");
+    if (!isGuest) {
+      req.session.flash = "You are already member of the board";
+      return res.redirect("/messages");
+    }
     res.render("join-board", {
       navItems: getActiveUrl(navItems, req.originalUrl),
     });
@@ -235,12 +256,17 @@ const addUserToBoard = [
   validatePassPhrase,
   async (req, res, next) => {
     try {
-      const currentUser = res.locals.currentUser;
-      const user = await getUser(currentUser.user_id);
-      if (!currentUser || !user) throw new Conflict("Please sign in first");
+      const user = res.locals.currentUser;
+      if (!user) {
+        req.session.flash = "Please sign in to your account first";
+        return res.redirect("/sign-in");
+      }
+
       const isGuest = !VALID_ROLES.has(user.role);
-      if (!isGuest)
-        throw new NotAuthorized("You are already member of the board");
+      if (!isGuest) {
+        req.session.flash = "You are already member of the board";
+        return res.redirect("/messages");
+      }
       const errors = validationResult(req);
       if (!errors.isEmpty()) {
         return res.render("join-board", { errors: errors.array() });

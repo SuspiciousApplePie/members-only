@@ -7,7 +7,10 @@ import { filterAuthNavItems, getActiveUrl } from "../utils.js";
 async function displaySignInForm(req, res, next) {
   try {
     const user = res.locals.currentUser;
-    if (user) throw new Conflict("Please log out first before logging in");
+    if (user) {
+      req.session.flash = "Please sign out before signing in a new account";
+      return res.redirect("/");
+    }
     const errors = req.session.messages;
     const activeUrl = getActiveUrl(navItems);
     res.render("sign-in", {
@@ -52,6 +55,9 @@ async function serialize(user, done) {
 async function deserialize(id, done) {
   try {
     const user = await getUser(id);
+    if (!user) {
+      return done(null, false);
+    }
     done(null, user);
   } catch (e) {
     done(e);

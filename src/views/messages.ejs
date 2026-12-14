@@ -9,6 +9,10 @@
     <div class="container">
       <header><%- include("./partials/navbar.ejs", { navItems }) %></header>
       <main>
+        <% if (locals.flash) { %>
+          <p><%= locals.flash %></p>
+        <% } %>
+        
         <% if (isMember) { %>
           <%- include("./partials/add-new-msg.ejs"); %>
         <% } %>

@@ -52,7 +52,8 @@ async function displaySignUpForm(req, res, next) {
   try {
     const user = res.locals.currentUser;
     if (user) {
-      throw new Conflict("Please log out first before making another account");
+      req.session.flash = "Please log out first before making a new account.";
+      return res.redirect("/");
     }
     const activeUrl = getActiveUrl(navItems);
     res.render("sign-up", {
@@ -72,18 +73,22 @@ const submitSignUpForm = [
     try {
       const user = res.locals.currentUser;
       if (user) {
-        throw new Conflict(
-          "Please log out first before making another account",
-        );
+        req.session.flash = "Please log out first before making a new account.";
+        return res.redirect("/");
       }
 
       const errors = validationResult(req);
       if (!errors.isEmpty()) {
-        return res.render("sign-up", { errors: errors.array() });
+        const activeUrl = getActiveUrl(navItems);
+        return res.render("sign-up", {
+          errors: errors.array(),
+          navItems: filterAuthNavItems(activeUrl),
+        });
       }
       const { username, fname, lname, password } = matchedData(req);
       await createNewUser(username, fname, lname, password);
-      res.redirect("/messages");
+      req.session.flash = "Account is successfully created";
+      res.redirect("/sign-in");
     } catch (e) {
       if (e instanceof BadRequest || e instanceof Conflict) {
         return next(e);

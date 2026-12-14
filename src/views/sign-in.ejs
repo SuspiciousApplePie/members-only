@@ -8,6 +8,11 @@
   <body>
     <header><%- include("./partials/navbar.ejs", { navItems }) %></header>
     <main>
+      <% if (locals.flash) { %>
+        <p><%= locals.flash %></p>
+      <% } %>
+
+
       <%= user %>
       <h1>Sign In</h1>
       
