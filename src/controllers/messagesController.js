@@ -190,6 +190,7 @@ async function deleteMessage(req, res, next) {
       return res.redirect("/messages");
     }
     await deleteMessageDB(req.params.msgId);
+    req.session.flash = "Message successfully deleted";
     res.redirect("/messages");
   } catch (e) {
     if (
