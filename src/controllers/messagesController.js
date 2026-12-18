@@ -119,13 +119,14 @@ const sendMessage = [
         req.session.flash = "You have to be a member of the board.";
         return res.redirect("/messages");
       }
+      const errors = validationResult(req);
 
       if (!errors.isEmpty()) {
         return res.render("new-message", { user, errors: errors.array() });
       }
 
       const { title, "new-message": newMessage } = matchedData(req);
-      await insertMessage({ id: currentUser.user_id, title, newMessage });
+      await insertMessage({ id: user.user_id, title, newMessage });
       res.redirect("/messages");
     } catch (e) {
       if (
