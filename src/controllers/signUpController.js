@@ -1,5 +1,5 @@
 import { checkUsername, createNewUser } from "../db/query.js";
-import { PageNotFound, BadRequest, Conflict } from "../errors.js";
+import { InternalServerError } from "../errors.js";
 import { body, matchedData, validationResult } from "express-validator";
 import { filterAuthNavItems, getActiveUrl } from "../utils.js";
 import navItems from "../navItems.js";
@@ -59,11 +59,8 @@ async function displaySignUpForm(req, res, next) {
     res.render("sign-up", {
       navItems: filterAuthNavItems(activeUrl),
     });
-  } catch (e) {
-    if (e instanceof Conflict || e instanceof BadRequest) {
-      return next(e);
-    }
-    next(new PageNotFound("Page not found"));
+  } catch {
+    next(new InternalServerError());
   }
 }
 
@@ -89,11 +86,8 @@ const submitSignUpForm = [
       await createNewUser(username, fname, lname, password);
       req.session.flash = "Account is successfully created";
       res.redirect("/sign-in");
-    } catch (e) {
-      if (e instanceof BadRequest || e instanceof Conflict) {
-        return next(e);
-      }
-      next(new PageNotFound("Page not found"));
+    } catch {
+      next(new InternalServerError());
     }
   },
 ];

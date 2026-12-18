@@ -1,6 +1,6 @@
 import argon2id from "argon2";
 import { getUser, getUserByUsername } from "../db/query.js";
-import { Conflict, PageNotFound } from "../errors.js";
+import { InternalServerError } from "../errors.js";
 import navItems from "../navItems.js";
 import { filterAuthNavItems, getActiveUrl } from "../utils.js";
 
@@ -19,9 +19,8 @@ async function displaySignInForm(req, res, next) {
       navItems: filterAuthNavItems(activeUrl),
     });
     req.session.messages = [];
-  } catch (e) {
-    if (e instanceof Conflict) return next(e);
-    next(new PageNotFound());
+  } catch {
+    next(new InternalServerError());
   }
 }
 

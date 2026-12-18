@@ -6,28 +6,12 @@ class PageNotFound extends Error {
   }
 }
 
-class NotAuthorized extends Error {
-  constructor(message) {
+class InternalServerError extends Error {
+  constructor(message = "Something went wrong.") {
     super(message);
-    this.statusCode = 401;
-    this.name = "Not Authorized";
+    this.statusCode = 500;
+    this.name = "Internal Server Error";
   }
 }
 
-class BadRequest extends Error {
-  constructor(message) {
-    super(message);
-    this.statusCode = 400;
-    this.name = "Bad Request";
-  }
-}
-
-class Conflict extends Error {
-  constructor(message) {
-    super(message);
-    this.statusCode = 409;
-    this.name = "Conflict";
-  }
-}
-
-export { PageNotFound, NotAuthorized, BadRequest, Conflict };
+export { PageNotFound, InternalServerError };

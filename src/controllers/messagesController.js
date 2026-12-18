@@ -5,12 +5,7 @@ import {
   insertMessage,
   updateUserRoleToMember,
 } from "../db/query.js";
-import {
-  PageNotFound,
-  NotAuthorized,
-  BadRequest,
-  Conflict,
-} from "../errors.js";
+import { InternalServerError } from "../errors.js";
 import { format } from "date-fns";
 import { body, matchedData, validationResult } from "express-validator";
 import argon2 from "argon2";
@@ -72,11 +67,8 @@ async function displayMessages(req, res, next) {
       format,
       navItems: getActiveUrl(navItems, req.originalUrl),
     });
-  } catch (e) {
-    if (e instanceof BadRequest || e instanceof Conflict) {
-      return next(e);
-    }
-    next(e);
+  } catch {
+    next(new InternalServerError());
   }
 }
 
@@ -93,15 +85,8 @@ async function displayMessageForm(req, res, next) {
       return res.redirect("/messages");
     }
     res.render("new-message", { user, navItems });
-  } catch (e) {
-    if (
-      e instanceof BadRequest ||
-      e instanceof NotAuthorized ||
-      e instanceof Conflict
-    ) {
-      return next(e);
-    }
-    next(new PageNotFound("Page not found"));
+  } catch {
+    next(new InternalServerError());
   }
 }
 
@@ -128,15 +113,8 @@ const sendMessage = [
       const { title, "new-message": newMessage } = matchedData(req);
       await insertMessage({ id: user.user_id, title, newMessage });
       res.redirect("/messages");
-    } catch (e) {
-      if (
-        e instanceof BadRequest ||
-        e instanceof NotAuthorized ||
-        e instanceof Conflict
-      ) {
-        return next(e);
-      }
-      next(new PageNotFound("Page not found"));
+    } catch {
+      next(new InternalServerError());
     }
   },
 ];
@@ -165,15 +143,8 @@ async function displayDeleteForm(req, res, next) {
       navItems,
       msgId: req.params.msgId,
     });
-  } catch (e) {
-    if (
-      e instanceof BadRequest ||
-      e instanceof NotAuthorized ||
-      e instanceof Conflict
-    ) {
-      return next(e);
-    }
-    next(new PageNotFound("Page not found"));
+  } catch {
+    next(new InternalServerError());
   }
 }
 
@@ -193,15 +164,8 @@ async function deleteMessage(req, res, next) {
     await deleteMessageDB(req.params.msgId);
     req.session.flash = "Message successfully deleted";
     res.redirect("/messages");
-  } catch (e) {
-    if (
-      e instanceof BadRequest ||
-      e instanceof NotAuthorized ||
-      e instanceof Conflict
-    ) {
-      return next(e);
-    }
-    next(new PageNotFound("Page not found"));
+  } catch {
+    next(new InternalServerError());
   }
 }
 
@@ -218,11 +182,8 @@ async function displayHome(req, res, next) {
         navItems: activeUrl,
       });
     }
-  } catch (e) {
-    if (e instanceof Conflict) {
-      return next(e);
-    }
-    next(e);
+  } catch {
+    next(new InternalServerError());
   }
 }
 
@@ -242,15 +203,8 @@ async function displayJoinForm(req, res, next) {
     res.render("join-board", {
       navItems: getActiveUrl(navItems, req.originalUrl),
     });
-  } catch (e) {
-    if (
-      e instanceof Conflict ||
-      e instanceof NotAuthorized ||
-      e instanceof BadRequest
-    ) {
-      return next(e);
-    }
-    next(new PageNotFound("Page not found"));
+  } catch {
+    next(new InternalServerError());
   }
 }
 
@@ -276,15 +230,8 @@ const addUserToBoard = [
 
       await updateUserRoleToMember(user.user_id);
       res.redirect("/messages");
-    } catch (e) {
-      if (
-        e instanceof BadRequest ||
-        e instanceof NotAuthorized ||
-        e instanceof Conflict
-      ) {
-        return next(e);
-      }
-      next(new PageNotFound("Page not found"));
+    } catch {
+      next(new InternalServerError());
     }
   },
 ];
