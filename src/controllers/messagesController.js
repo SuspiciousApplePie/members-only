@@ -16,8 +16,8 @@ const VALID_ROLES = new Set(["Admin", "Member"]);
 const ADMIN = "Admin";
 
 const errorMessage = {
-  TEXT_LIMIT: "Text message must be only 1-2000 characters",
-  TITLE_LIMIT: "Text message must be only 1-255 characters",
+  TEXT_LIMIT: "Message must be only 1-2000 characters",
+  TITLE_LIMIT: "Title must be only 1-255 characters",
 };
 
 const validateMessage = [
@@ -229,7 +229,7 @@ const addUserToBoard = [
       }
       const errors = validationResult(req);
       if (!errors.isEmpty()) {
-        return res.render("join-board", { errors: errors.array() });
+        return res.render("join-board", { errors: errors.array(), navItems });
       }
 
       await updateUserRoleToMember(user.user_id);

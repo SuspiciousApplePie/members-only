@@ -72,5 +72,7 @@ form {
 .errors li {
   list-style-type: none;
   padding: var(--space-1);
-  background-color: var(--color-4);
+  background-color: var(--color-5);
+  color: var(--color-4);
+  border: 1px solid var(--color-4);
 }
