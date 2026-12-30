@@ -1,0 +1,19 @@
+main {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.state-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.state-error h1 {
+  font-size: var(--text-2xl);
+}
+
+.status-message p {
+  font-size: var(--text-base);
+}

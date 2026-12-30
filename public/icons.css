@@ -7,3 +7,9 @@
 .delete-btn:hover svg {
   fill: var(--color-2);
 }
+
+.state-error svg {
+  width: var(--text-2xl);
+  height: var(--text-2xl);
+  fill: var(--color-3);
+}
