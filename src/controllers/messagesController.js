@@ -65,7 +65,7 @@ async function displayMessages(req, res, next) {
       isMember,
       isAdmin,
       format,
-      navItems: getActiveUrl(navItems, req.originalUrl),
+      navItems: getActiveUrl(navItems, req.originalUrl + "#latest"),
     });
   } catch {
     next(new InternalServerError());
@@ -82,7 +82,7 @@ async function displayMessageForm(req, res, next) {
     const isMember = VALID_ROLES.has(user.role);
     if (!isMember) {
       req.session.flash = "You have to be a member of the board.";
-      return res.redirect("/messages");
+      return res.redirect("/messages#latest");
     }
     res.render("new-message", { user, navItems });
   } catch {
@@ -102,17 +102,21 @@ const sendMessage = [
       const isMember = VALID_ROLES.has(user.role);
       if (!isMember) {
         req.session.flash = "You have to be a member of the board.";
-        return res.redirect("/messages");
+        return res.redirect("/messages#latest");
       }
       const errors = validationResult(req);
 
       if (!errors.isEmpty()) {
-        return res.render("new-message", { user, errors: errors.array() });
+        return res.render("new-message", {
+          user,
+          errors: errors.array(),
+          navItems,
+        });
       }
 
       const { title, "new-message": newMessage } = matchedData(req);
       await insertMessage({ id: user.user_id, title, newMessage });
-      res.redirect("/messages");
+      res.redirect("/messages#latest");
     } catch {
       next(new InternalServerError());
     }
@@ -172,7 +176,7 @@ async function deleteMessage(req, res, next) {
 async function displayHome(req, res, next) {
   try {
     const user = res.locals.currentUser;
-    const activeUrl = getActiveUrl(navItems);
+    const activeUrl = getActiveUrl(navItems, req.originalUrl);
     if (!user) {
       res.render("index", {
         navItems: filterAuthNavItems(activeUrl),
@@ -229,7 +233,7 @@ const addUserToBoard = [
       }
 
       await updateUserRoleToMember(user.user_id);
-      res.redirect("/messages");
+      res.redirect("/messages#latest");
     } catch {
       next(new InternalServerError());
     }

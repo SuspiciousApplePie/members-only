@@ -1,11 +1,20 @@
-<nav>
-  <% for (const navItem of navItems) { %>
-    <% if (navItem.link) { %> 
-      <li class="<%= navItem.active ? "nav-item active" : "nav-item" %>">
-        <a href="<%= navItem.link %>"><%= navItem.label %></a>
-      </li>
-    <% } else { %>
-      <li><%= navItem.label %></li>
+<div class="left-header">
+  <div class="logo">My Logo</div>
+  <nav>
+    <% for (const navItem of navItems) { %>
+      <% if (navItem.link) { %> 
+        <li class="<%= navItem.active ? "nav-item active" : "nav-item" %>">
+          <a href="<%= navItem.link %>"><%= navItem.label %></a>
+        </li>
+      <% } else { %>
+        <li><%= navItem.label %></li>
+      <% } %>
     <% } %>
-  <% } %>
-</nav>
+  </nav>
+</div>
+
+<% if (locals.currentUser) { %>
+  <div class="right-header">
+    <%- include("./sign-out.ejs"); %>
+  </div>
+<% } %>
