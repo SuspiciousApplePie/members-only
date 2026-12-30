@@ -16,7 +16,7 @@ authApp.get("/sign-in", displaySignInForm);
 authApp.post(
   "/sign-in",
   passport.authenticate("local", {
-    successRedirect: "/messages",
+    successRedirect: "/messages#latest",
     failureRedirect: "/sign-in",
     failureMessage: true,
     badRequestMessage: "Username and password field cannot be empty",
