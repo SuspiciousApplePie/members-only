@@ -1,0 +1,43 @@
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.message-card h1 {
+  font-size: var(--text-base);
+}
+
+.message-details {
+  display: flex;
+  border-bottom: 1px var(--color-1) solid;
+}
+
+.message-details strong {
+  font-weight: 700;
+}
+
+.message-content {
+  white-space: pre-line;
+}
+
+.message-card .delete-btn {
+  display: inline-block;
+  color: var(--color-1);
+  background-color: var(--color-2);
+  border: 1px solid var(--color-1);
+  text-decoration: none;
+  padding: 0 var(--space-1);
+  border-radius: 4px;
+}
+
+.new-msg-btn,
+.join-btn {
+  padding: var(--space-1);
+  text-decoration: none;
+  background-color: var(--color-1);
+  color: var(--color-2);
+  border-radius: 2px;
+  position: fixed;
+  right: var(--space-2);
+}

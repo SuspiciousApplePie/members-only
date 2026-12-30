@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Messages</title>
+    <!-- <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet"> -->
+    <link rel="stylesheet" href="/app.css">
     <link rel="stylesheet" href="/nav.css">
     <link rel="stylesheet" href="/message.css">
   </head>
@@ -17,16 +21,20 @@
         
         <% if (isMember) { %>
           <%- include("./partials/add-new-msg.ejs"); %>
-        <% } %>
-        <% if(messages.length) { %>
-            <%- include("./partials/message.ejs", { messages, isMember, isAdmin, format }) %>
         <% } else { %>
-            <p>No messages found.</p>
+          <a href="/join" class="join-btn">Join the board</a>
         <% } %>
-        <%- include("./partials/sign-out.ejs") %>
-        <% if (!isMember) { %>
-          <a href="/join">Join the board</a>
+
+        <% if(messages.length) { %>
+            <div class="messages">
+              <%- include("./partials/message.ejs", { messages, isMember, isAdmin, format }); %>
+            </div>
+        <% } else { %>
+            <div class="no-message">
+              <p>No messages found.</p>
+            </div>
         <% } %>
+        <div id="latest"></div>
       </main>
     </div>
   </body>
