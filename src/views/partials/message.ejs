@@ -5,6 +5,7 @@
                 <% if (isMember) { %>
                     <span>
                         <strong><%= message.username %></strong>
+                        <span class="full-name"><%= message.first_name %> <%= message.last_name %></span>
                         <time datetime="<%= message.sent_at %>"> <%= format(message.sent_at, "eee yyyy MMM dd h:mm a"); %></time>
                     </span>
                 <% } else { %>

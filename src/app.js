@@ -51,7 +51,6 @@ app.use((req, res, next) => {
 
 // eslint-disable-next-line
 app.use((err, req, res, next) => {
-  console.log(err);
   const statusCode = err.statusCode ? err.statusCode : 500;
   const message = statusCode === 500 ? "Something went wrong" : err.message;
   res.status(statusCode).render("404", { statusCode, message, navItems });

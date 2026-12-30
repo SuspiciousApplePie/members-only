@@ -23,7 +23,8 @@
   font-weight: 700;
 }
 
-.message-details time {
+.message-details time,
+.message-details .full-name {
   font-size: 12px;
   color: var(--color-6);
 }
