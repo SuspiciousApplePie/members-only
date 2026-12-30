@@ -4,41 +4,48 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sign In</title>
+    <!-- <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+      rel="stylesheet"
+    /> -->
+    <link rel="stylesheet" href="/app.css" />
     <link rel="stylesheet" href="/nav.css" />
+    <link rel="stylesheet" href="/form.css" />
   </head>
   <body>
-    <header><%- include("./partials/navbar.ejs", { navItems }) %></header>
-    <main>
-      <% if (locals.flash) { %>
-        <p><%= locals.flash %></p>
-      <% } %>
-
-
-      <%= user %>
-      <h1>Sign In</h1>
-      
-      <form action="/sign-in" method="post">
-        <ul>
-          <% if (errors) { %>
-            <% for (const error of errors) { %>
-              <li><%= error %></li>
-            <% } %>
+    <div class="container">
+      <header><%- include("./partials/navbar.ejs", { navItems }) %></header>
+      <main class="form-container">
+        <div class="form-wrapper">
+          <% if (locals.flash) { %>
+            <p><%= locals.flash %></p>
           <% } %>
-        </ul>
-        <div class="form-control">
-          <label for="username">Username</label
-          ><input type="text" name="username" id="username" />
+
+          <h1>Sign In</h1>
+
+          <form action="/sign-in" method="post">
+            <ul class="errors">
+              <% if (errors) { %>
+                <% for (const error of errors) { %>
+                  <li><%= error %></li>
+                <% } %>
+              <% } %>
+            </ul>
+            <div class="form-control">
+              <label for="username">Username</label
+              ><input type="text" name="username" id="username" />
+            </div>
+            <div class="form-control">
+              <label for="password">Password</label
+              ><input type="password" name="password" id="password" />
+            </div>
+            <button type="submit" class="submit-btn">Sign In</button>
+          </form>
+          <a href="/sign-up" class="link">Do not have account? Sign up</a>
         </div>
-        <div class="form-control">
-          <label for="password">Password</label
-          ><input type="password" name="password" id="password" />
-        </div>
-        <div class="btn-control">
-          <button type="submit">Sign In</button>
-        </div>
-      </form>
-      <a href="/sign-up">Do not have account? Sign up</a>
-    </main>
-    <footer></footer>
+      </main>
+    </div>
   </body>
 </html>

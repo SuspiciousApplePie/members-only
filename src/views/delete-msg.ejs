@@ -4,17 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Delete</title>
+    <!-- <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet"> -->
+    <link rel="stylesheet" href="/app.css" />
+    <link rel="stylesheet" href="/nav.css" />
+    <link rel="stylesheet" href="/form.css" />
   </head>
   <body>
     <div class="container">
       <header><%- include("./partials/navbar.ejs", { navItems }) %></header>
-      <main>
-        <form action="/messages/delete/<%= msgId %>" method="post">
-          <p>Are you sure you want to delete <%= message.title%>?</p>
-          <div class="btn-control">
-            <button type="submit">Delete</button>
-          </div>
-        </form>
+      <main class="form-container">
+        <div class="form-wrapper">
+          <h1>Delete Message</h1>
+          <form action="/messages/delete/<%= msgId %>" method="post">
+            <p
+              >Are you sure you want to delete <%= message.title%>?</p
+            >
+            <div class="btn-control multiple">
+              <a href="/messages#latest">Back</a>
+              <button type="submit">Delete</button>
+            </div>
+          </form>
+        </div>
       </main>
     </div>
   </body>
