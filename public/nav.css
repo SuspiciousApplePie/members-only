@@ -6,7 +6,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: var(--space-2);
+  padding: var(--space-1);
 }
 
 nav {
@@ -31,7 +31,7 @@ nav .nav-item a {
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  padding: var(--space-2);
+  padding: var(--space-1);
   height: 100%;
   color: var(--color-2);
 }
