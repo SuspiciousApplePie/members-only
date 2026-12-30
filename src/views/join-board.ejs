@@ -4,22 +4,33 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Join</title>
-    <link rel="stylesheet" href="/nav.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/app.css" />
+    <link rel="stylesheet" href="/nav.css" />
+    <link rel="stylesheet" href="/form.css" />
   </head>
   <body>
-    <header><%- include("./partials/navbar.ejs", { navItems }) %></header>
-    <main>
-      <h1>Join the board</h1>
-      <form action="/join" method="post">
-        <%- include("./partials/errors.ejs"); %>
-        <div class="form-control">
-          <label for="join-code">Code</label>
-          <input type="password" name="join-code" id="join-code" />
+    <div class="container">
+      <header><%- include("./partials/navbar.ejs", { navItems }) %></header>
+      <main class="form-container">
+        <div class="form-wrapper">
+          <h1>Join the board</h1>
+          <form action="/join" method="post">
+            <%- include("./partials/errors.ejs"); %>
+            <div class="form-control">
+              <label for="join-code">Code</label>
+              <input type="password" name="join-code" id="join-code" />
+            </div>
+
+            <button type="submit" class="submit-btn">Join</button>
+          </form>
         </div>
-        <div class="btn-control">
-          <button type="submit">Join</button>
-        </div>
-      </form>
-    </main>
+      </main>
+    </div>
   </body>
 </html>
