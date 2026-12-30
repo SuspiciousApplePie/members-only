@@ -1,0 +1,9 @@
+.delete-btn svg {
+  width: var(--text-lg);
+  height: var(--text-lg);
+  fill: var(--color-1);
+}
+
+.delete-btn:hover svg {
+  fill: var(--color-2);
+}

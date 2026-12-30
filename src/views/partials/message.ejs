@@ -1,21 +1,23 @@
 <% for (const message of messages) { %>
     <div class="message-card">
-        <div class="message-details">
-            <% if (isMember) { %>
-                <span>
-                    Sent by: <strong><%= message.username %>&nbsp;</strong>
-                    <time datetime="<%= message.sent_at %>"> at <%= format(message.sent_at, "eee yyyy MMM dd h:mm a"); %></time>
-                </span>
-            <% } else { %>
-                <span>Member</span>
-            <% } %>
-        </div>
-        <h1><%= message.title %></h1>
-        <p class="message-content"><%= message.message %></p>
-        <% if (isAdmin) { %>
-            <div class="btn-control">
-                <a href="/messages/delete/<%= message.message_id %>" class="delete-btn">Delete</a>
+        <div class="message-wrapper">
+            <div class="message-details">
+                <% if (isMember) { %>
+                    <span>
+                        <strong><%= message.username %></strong>
+                        <time datetime="<%= message.sent_at %>"> <%= format(message.sent_at, "eee yyyy MMM dd h:mm a"); %></time>
+                    </span>
+                <% } else { %>
+                    <span>Member</span>
+                <% } %>
             </div>
-        <% } %>
+            <h1><%= message.title %></h1>
+            <p class="message-content"><%= message.message %></p>
+        </div>
+        <% if (isAdmin) { %>
+            <a href="/messages/delete/<%= message.message_id %>" class="delete-btn" aria-label="Delete message">
+                <%- include("./delete-icon.ejs") %>
+            </a> 
+            <% } %>
     </div>
 <% } %>
