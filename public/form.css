@@ -39,6 +39,8 @@
   display: block;
   text-align: center;
   padding: var(--space-2);
+  color: var(--color-1);
+  text-decoration: none;
 }
 
 .form-container h1 {
