@@ -17,4 +17,8 @@ function filterAuthNavItems(navItems) {
   });
 }
 
-export { getActiveUrl, filterAuthNavItems };
+function flashObject(status, message) {
+  return { status, message };
+}
+
+export { getActiveUrl, filterAuthNavItems, flashObject };

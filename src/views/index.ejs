@@ -14,11 +14,10 @@
   <body>
     <div class="container">
       <header>
-        <%- include("./partials/navbar.ejs", { navItems }) %></header>
+        <%- include("./partials/navbar.ejs", { navItems }) %>
+      </header>
+      <%- include("./partials/flash.ejs") %> 
       <main class="home">
-        <% if (locals.flash) { %>
-          <p><%= locals.flash %></p>
-        <% } %>
         <div class="banner">
           <h1 class="title">Welcome to the board</h1>
           <div class="menu">

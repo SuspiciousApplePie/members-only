@@ -10,7 +10,7 @@ import { format } from "date-fns";
 import { body, matchedData, validationResult } from "express-validator";
 import argon2 from "argon2";
 import navItems from "../navItems.js";
-import { getActiveUrl, filterAuthNavItems } from "../utils.js";
+import { getActiveUrl, filterAuthNavItems, flashObject } from "../utils.js";
 
 const VALID_ROLES = new Set(["Admin", "Member"]);
 const ADMIN = "Admin";
@@ -53,7 +53,10 @@ async function displayMessages(req, res, next) {
     const user = res.locals.currentUser;
     const messages = await getMessages();
     if (!user) {
-      req.session.flash = "Please sign in on your account first.";
+      req.session.flash = flashObject(
+        "error",
+        "Please sign in to your account first.",
+      );
       return res.redirect("/sign-in");
     }
 
@@ -76,12 +79,18 @@ async function displayMessageForm(req, res, next) {
   try {
     const user = res.locals.currentUser;
     if (!user) {
-      req.session.flash = "Please sign in on your account first.";
+      req.session.flash = flashObject(
+        "error",
+        "Please sign in to your account first.",
+      );
       return res.redirect("/sign-in");
     }
     const isMember = VALID_ROLES.has(user.role);
     if (!isMember) {
-      req.session.flash = "You have to be a member of the board.";
+      req.session.flash = flashObject(
+        "error",
+        "You have to be a member of the board.",
+      );
       return res.redirect("/messages#latest");
     }
     res.render("new-message", { user, navItems });
@@ -96,12 +105,18 @@ const sendMessage = [
     try {
       const user = res.locals.currentUser;
       if (!user) {
-        req.session.flash = "Please sign in on your account first.";
+        req.session.flash = flashObject(
+          "error",
+          "Please sign in to your account first.",
+        );
         return res.redirect("/sign-in");
       }
       const isMember = VALID_ROLES.has(user.role);
       if (!isMember) {
-        req.session.flash = "You have to be a member of the board.";
+        req.session.flash = flashObject(
+          "error",
+          "You have to be a member of the board.",
+        );
         return res.redirect("/messages#latest");
       }
       const errors = validationResult(req);
@@ -127,13 +142,19 @@ async function displayDeleteForm(req, res, next) {
   try {
     const user = res.locals.currentUser;
     if (!user) {
-      req.session.flash = "Please sign in to your account first";
+      req.session.flash = flashObject(
+        "error",
+        "Please sign in to your account first.",
+      );
       return res.redirect("/sign-in");
     }
 
     const isAdmin = ADMIN === user.role;
     if (!isAdmin) {
-      req.session.flash = "You are not authorized to perform this operation";
+      req.session.flash = flashObject(
+        "error",
+        "You are not authorized to perform this operation.",
+      );
       return res.redirect("/messages");
     }
     const message = await getMessageById(req.params.msgId);
@@ -156,17 +177,26 @@ async function deleteMessage(req, res, next) {
   try {
     const user = res.locals.currentUser;
     if (!user) {
-      req.session.flash = "Please sign in to your account first";
+      req.session.flash = flashObject(
+        "error",
+        "Please sign in to your account first.",
+      );
       return res.redirect("/sign-in");
     }
 
     const isAdmin = ADMIN === user.role;
     if (!isAdmin) {
-      req.session.flash = "You are not authorized to perform this operation";
+      req.session.flash = flashObject(
+        "error",
+        "You are not authorized to perform this operation.",
+      );
       return res.redirect("/messages");
     }
     await deleteMessageDB(req.params.msgId);
-    req.session.flash = "Message successfully deleted";
+    req.session.flash = flashObject(
+      "success",
+      "Message is successfully deleted.",
+    );
     res.redirect("/messages");
   } catch {
     next(new InternalServerError());
@@ -195,13 +225,19 @@ async function displayJoinForm(req, res, next) {
   try {
     const user = res.locals.currentUser;
     if (!user) {
-      req.session.flash = "Please sign in to your account first";
+      req.session.flash = flashObject(
+        "error",
+        "Please sign in to your account first.",
+      );
       return res.redirect("/sign-in");
     }
 
     const isGuest = !VALID_ROLES.has(user.role);
     if (!isGuest) {
-      req.session.flash = "You are already member of the board";
+      req.session.flash = flashObject(
+        "error",
+        "You are already member of the board.",
+      );
       return res.redirect("/messages");
     }
     res.render("join-board", {
@@ -218,13 +254,19 @@ const addUserToBoard = [
     try {
       const user = res.locals.currentUser;
       if (!user) {
-        req.session.flash = "Please sign in to your account first";
+        req.session.flash = flashObject(
+          "error",
+          "Please sign in to your account first.",
+        );
         return res.redirect("/sign-in");
       }
 
       const isGuest = !VALID_ROLES.has(user.role);
       if (!isGuest) {
-        req.session.flash = "You are already member of the board";
+        req.session.flash = flashObject(
+          "error",
+          "You are already member of the board.",
+        );
         return res.redirect("/messages");
       }
       const errors = validationResult(req);
@@ -233,6 +275,10 @@ const addUserToBoard = [
       }
 
       await updateUserRoleToMember(user.user_id);
+      req.session.flash = flashObject(
+        "success",
+        "You have successfully joined the board.",
+      );
       res.redirect("/messages#latest");
     } catch {
       next(new InternalServerError());

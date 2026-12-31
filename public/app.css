@@ -69,6 +69,7 @@ h6 {
   --color-4: #ed4337;
   --color-5: #ed433740;
   --color-6: #666;
+  --color-7: green;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 1rem;
@@ -86,10 +87,10 @@ h6 {
   flex-direction: column;
   min-height: 100vh;
   position: relative;
+  font-family: "Inter", Arial, Helvetica, sans-serif;
 }
 
 header {
-  font-family: "Inter", Arial, Helvetica, sans-serif;
   border: 1px solid black;
   color: var(--color-2);
   display: flex;
@@ -112,4 +113,20 @@ main {
   justify-content: center;
   align-items: center;
   padding: var(--space-2);
+}
+
+p.error,
+p.success {
+  color: var(--color-2);
+  padding: var(--space-1);
+  position: sticky;
+  top: 42px;
+}
+
+p.error {
+  background-color: var(--color-4);
+}
+
+p.success {
+  background-color: var(--color-7);
 }

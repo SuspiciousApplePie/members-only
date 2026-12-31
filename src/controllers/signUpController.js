@@ -1,7 +1,7 @@
 import { checkUsername, createNewUser } from "../db/query.js";
 import { InternalServerError } from "../errors.js";
 import { body, matchedData, validationResult } from "express-validator";
-import { filterAuthNavItems, getActiveUrl } from "../utils.js";
+import { filterAuthNavItems, getActiveUrl, flashObject } from "../utils.js";
 import navItems from "../navItems.js";
 
 const filterNameRegex = /^[\p{L}\p{M}' .\-]+$/u;
@@ -63,7 +63,10 @@ async function displaySignUpForm(req, res, next) {
   try {
     const user = res.locals.currentUser;
     if (user) {
-      req.session.flash = "Please log out first before making a new account.";
+      req.session.flash = flashObject(
+        "error",
+        "Please log out first before making a new account.",
+      );
       return res.redirect("/");
     }
     const activeUrl = getActiveUrl(navItems);
@@ -81,7 +84,10 @@ const submitSignUpForm = [
     try {
       const user = res.locals.currentUser;
       if (user) {
-        req.session.flash = "Please log out first before making a new account.";
+        req.session.flash = flashObject(
+          "error",
+          "Please log out first before making a new account.",
+        );
         return res.redirect("/");
       }
 
@@ -95,9 +101,13 @@ const submitSignUpForm = [
       }
       const { username, fname, lname, password } = matchedData(req);
       await createNewUser(username, fname, lname, password);
-      req.session.flash = "Account is successfully created";
+      req.session.flash = flashObject(
+        "success",
+        "Account successfully created.",
+      );
       res.redirect("/sign-in");
-    } catch {
+    } catch (e) {
+      console.log(e);
       next(new InternalServerError());
     }
   },

@@ -2,13 +2,17 @@ import argon2id from "argon2";
 import { getUser, getUserByUsername } from "../db/query.js";
 import { InternalServerError } from "../errors.js";
 import navItems from "../navItems.js";
-import { filterAuthNavItems, getActiveUrl } from "../utils.js";
+import { filterAuthNavItems, getActiveUrl, flashObject } from "../utils.js";
 
 async function displaySignInForm(req, res, next) {
   try {
     const user = res.locals.currentUser;
     if (user) {
-      req.session.flash = "Please sign out before signing in a new account";
+      req.session.flash = flashObject(
+        "error",
+        "Please sign out before signing in a new account.",
+      );
+
       return res.redirect("/");
     }
     const errors = req.session.messages;

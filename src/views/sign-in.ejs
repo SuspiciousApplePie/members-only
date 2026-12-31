@@ -17,12 +17,9 @@
   <body>
     <div class="container">
       <header><%- include("./partials/navbar.ejs", { navItems }) %></header>
+      <%- include("./partials/flash.ejs") %>
       <main class="form-container">
         <div class="form-wrapper">
-          <% if (locals.flash) { %>
-            <p><%= locals.flash %></p>
-          <% } %>
-
           <h1>Sign In</h1>
 
           <form action="/sign-in" method="post">
