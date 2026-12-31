@@ -106,8 +106,7 @@ const submitSignUpForm = [
         "Account successfully created.",
       );
       res.redirect("/sign-in");
-    } catch (e) {
-      console.log(e);
+    } catch {
       next(new InternalServerError());
     }
   },

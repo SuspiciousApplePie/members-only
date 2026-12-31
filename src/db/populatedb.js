@@ -9,9 +9,9 @@ CREATE TABLE IF NOT EXISTS roles (
 
 CREATE TABLE IF NOT EXISTS users (
     user_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    username VARCHAR ( 255 ) NOT NULL UNIQUE,
-    first_name VARCHAR ( 255 ) NOT NULL,
-    last_name VARCHAR ( 255 ) NOT NULL,
+    username VARCHAR ( 20 ) NOT NULL UNIQUE,
+    first_name VARCHAR ( 50 ) NOT NULL,
+    last_name VARCHAR ( 50 ) NOT NULL,
     role_id INTEGER NOT NULL,
     password_hash VARCHAR ( 255 ) NOT NULL,
     FOREIGN KEY(role_id) REFERENCES roles (role_id)
@@ -39,6 +39,7 @@ async function main() {
   await client.query(SQL);
   await client.end();
 
+  // eslint-disable-next-line
   console.log("Done.");
 }
 
