@@ -8,6 +8,7 @@ const filterNameRegex = /^[\p{L}\p{M}' .\-]+$/u;
 const validateSignInData = [
   body("username")
     .trim()
+    .toLowerCase()
     .notEmpty()
     .withMessage("Username name cannot be empty")
     .bail()
