@@ -1,3 +1,7 @@
+.no-message {
+  margin: auto;
+}
+
 .messages {
   display: flex;
   flex-direction: column;
