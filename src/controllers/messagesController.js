@@ -70,8 +70,7 @@ async function displayMessages(req, res, next) {
       format,
       navItems: getActiveUrl(navItems, req.originalUrl + "#latest"),
     });
-  } catch (e) {
-    console.log(e);
+  } catch {
     next(new InternalServerError());
   }
 }

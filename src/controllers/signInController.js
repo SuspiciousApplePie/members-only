@@ -46,8 +46,7 @@ async function validateLoginForm(username, password, done) {
       return done(null, false, { message: "Incorrect password" });
     }
     return done(null, user);
-  } catch (e) {
-    console.log(e);
+  } catch {
     return done(e);
   }
 }
