@@ -47,6 +47,7 @@ async function validateLoginForm(username, password, done) {
     }
     return done(null, user);
   } catch (e) {
+    console.log(e);
     return done(e);
   }
 }

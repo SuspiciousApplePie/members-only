@@ -13,3 +13,9 @@
   height: var(--text-2xl);
   fill: var(--color-3);
 }
+
+.logo svg {
+  width: var(--text-2xl);
+  height: var(--text-2xl);
+  fill: var(--color-2);
+}

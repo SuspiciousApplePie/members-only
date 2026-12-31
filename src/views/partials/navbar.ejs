@@ -1,5 +1,7 @@
 <div class="left-header">
-  <div class="logo">My Logo</div>
+  <div class="logo">
+    <%- include("./board.ejs") %>
+  </div>
   <nav>
     <% for (const navItem of navItems) { %>
       <% if (navItem.link) { %> 
